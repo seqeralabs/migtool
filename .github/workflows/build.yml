@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 1
 
       - name: Setup Graalvm
-        uses: graalvm/setup-graalvm@bef4b0e916c7dd079bf60fb95d49139f67e32c5f # v1
+        uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1
         with:
           java-version: '21'
           distribution: 'graalvm'
@@ -87,7 +87,7 @@ jobs:
           fetch-depth: 1
 
       - name: Setup Graalvm
-        uses: graalvm/setup-graalvm@bef4b0e916c7dd079bf60fb95d49139f67e32c5f # v1
+        uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1
         with:
           java-version: '21'
           distribution: 'graalvm'
