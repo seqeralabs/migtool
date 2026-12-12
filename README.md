@@ -20,6 +20,19 @@ The behaviour will follow these rules:
 
 If for a given file there is only either a single .patch or a single .override then the tool will throw an illegal state exception stopping the migration process
 
+## Artifacts
+
+MigTool is published as two artifacts with the same API:
+
+| Artifact | Groovy migrations | Dependencies |
+|----------|-------------------|--------------|
+| `io.seqera:migtool` | Supported | Includes `groovy` and `groovy-sql` |
+| `io.seqera:migtool-min` | Not supported | No Groovy |
+
+Use `migtool-min` when the app has only `.sql` migrations, to keep the Groovy runtime off its
+classpath. Already-applied `.groovy` migrations are still checksum-verified (no Groovy needed);
+a `.groovy` migration that still has to run fails with an error asking for `migtool`.
+
 ## Get started 
 
 MigTool is designed to be embedded in the target app. Use the following idiom: 

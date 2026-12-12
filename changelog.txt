@@ -1,5 +1,12 @@
 MIGTOOL CHANGE-LOG
 ===================
+1.9.0 - 12 Dec 2026
+- Add the `io.seqera:migtool-min` artifact: the same library without Groovy (no `groovy`/`groovy-sql`
+  dependencies). SQL migrations work as in `migtool`; already-applied `.groovy` migrations are still
+  checksum-verified; a pending `.groovy` migration fails with an error pointing at `migtool`.
+  `io.seqera:migtool` is unchanged: same classes, same dependencies, Groovy migrations as before
+- Groovy migrations run in a separate class, so MigTool itself loads without Groovy
+
 1.8.2 - 12 Jun 2026
 - Add support for MacOS native builds https://github.com/seqeralabs/migtool/pull/57
 - Ignore semicolons inside block comments, line comments and string literals github.com/seqeralabs/migtool/pull/68

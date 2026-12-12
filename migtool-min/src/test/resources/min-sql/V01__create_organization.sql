@@ -1,0 +1,1 @@
+CREATE TABLE organization (id INT PRIMARY KEY, name VARCHAR(100));
