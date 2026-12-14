@@ -1,0 +1,76 @@
+/*
+ * `migtool-min`: the MigTool library without Groovy.
+ *
+ * Same classes as `migtool` (compiled once, in the root project) minus GroovyMigrationRunner,
+ * and the same dependencies minus `groovy` and `groovy-sql`. SQL migrations work as in `migtool`;
+ * a pending `.groovy` migration fails with an error pointing at the `migtool` artifact.
+ * Already-applied `.groovy` migrations are only checksum-verified, which needs no Groovy.
+ */
+
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+version = rootProject.version
+group = rootProject.group
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+def root = rootProject
+def groovyOnly = ['io/seqera/migtool/GroovyMigrationRunner.class',
+                  'io/seqera/migtool/GroovyMigrationRunner$*.class',
+                  'io/seqera/migtool/GroovyMigrationRunner.java']
+
+dependencies {
+    root.migtoolCommonDeps.each { conf, deps -> deps.each { add(conf, it) } }
+
+    // Tests run against the built `migtool-min` jar, with no Groovy on the classpath
+    testImplementation files(tasks.named('jar'))
+    testImplementation 'junit:junit:4.13.2'
+    testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.10.2'
+}
+
+// The jar is the root project's compiled classes and resources (and sources, as `migtool` ships
+// them), without the Groovy runner. No sources are compiled here.
+tasks.named('jar', Jar) {
+    dependsOn root.tasks.named('classes')
+    from(root.sourceSets.main.output) { exclude groovyOnly }
+    from(root.sourceSets.main.allSource) { exclude groovyOnly }
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+test {
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = 'migtool-min'
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url = root.publishRepoUrl
+            if (root.aws_access_key_id && root.aws_secret_access_key) {
+                credentials(AwsCredentials) {
+                    accessKey root.aws_access_key_id
+                    secretKey root.aws_secret_access_key
+                    if (System.getenv('AWS_SESSION_TOKEN')) {
+                        sessionToken System.getenv('AWS_SESSION_TOKEN')
+                    }
+                }
+            }
+        }
+    }
+}

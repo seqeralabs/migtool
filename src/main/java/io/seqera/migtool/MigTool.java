@@ -19,15 +19,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import groovy.lang.Binding;
-import groovy.lang.Closure;
-import groovy.lang.GroovyShell;
-import groovy.sql.Sql;
 import io.seqera.migtool.template.SqlTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -496,26 +491,40 @@ public class MigTool {
     }
 
     protected void runGroovyMigration(MigRecord entry) {
+        checkGroovySupport(entry);
         final long ts = System.currentTimeMillis();
 
         try (Connection conn = getConnection()) {
-            // Bind a `sql` variable, so it can be handled in scripts
-            Sql sql = new Sql(conn);
-            Binding binding = new Binding( Map.of("sql", sql) );
-            GroovyShell shell = new GroovyShell(binding);
-
-            // Run the script in a transaction in order to prevent inconsistent final states
-            Closure<Object> closure = new Closure<Object>(null) {
-                public Object doCall() {
-                    return shell.evaluate(entry.statements.get(0));
-                }
-            };
-            sql.withTransaction(closure);
-
+            GroovyMigrationRunner.run(conn, entry.statements.get(0));
         } catch (Exception e) {
             long delta = System.currentTimeMillis() - ts;
             String msg = "GROOVY MIGRATION FAILED - PLEASE RECOVER THE DATABASE FROM THE LAST BACKUP - Elapsed time: "+(delta)+"ms";
             throw new IllegalStateException(msg, e);
+        }
+    }
+
+    /**
+     * Fail before touching the database when a Groovy migration has to run but Groovy support is
+     * missing: the {@code migtool-min} artifact ships without {@link GroovyMigrationRunner} and
+     * without the Groovy dependencies. Already-applied Groovy migrations only have their checksum
+     * verified, which needs no Groovy, so this is reached only for a pending one.
+     */
+    static void checkGroovySupport(MigRecord entry) {
+        if( !isGroovySupported(MigTool.class.getClassLoader()) ) {
+            throw new IllegalStateException("Groovy migration " + entry.script + " cannot run: Groovy support is not available. "
+                    + "Use the 'io.seqera:migtool' artifact, which includes it, instead of 'io.seqera:migtool-min'");
+        }
+    }
+
+    static boolean isGroovySupported(ClassLoader loader) {
+        try {
+            Class.forName("io.seqera.migtool.GroovyMigrationRunner", false, loader);
+            Class.forName("groovy.lang.GroovyShell", false, loader);
+            Class.forName("groovy.sql.Sql", false, loader);
+            return true;
+        }
+        catch (ClassNotFoundException | LinkageError e) {
+            return false;
         }
     }
 

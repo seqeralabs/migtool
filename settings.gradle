@@ -14,3 +14,6 @@ plugins {
 }
 
 rootProject.name = 'migtool'
+
+// Same library as `migtool`, without Groovy: no `.groovy` migrations, no Groovy dependencies
+include 'migtool-min'
