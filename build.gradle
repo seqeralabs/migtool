@@ -68,10 +68,10 @@ dependencies {
     testImplementation ("org.spockframework:spock-core:2.3-groovy-4.0") { exclude group: 'org.apache.groovy' }
     testImplementation ('org.spockframework:spock-junit4:2.3-groovy-4.0') { exclude group: 'org.apache.groovy' }
     testImplementation 'junit:junit:4.13.2'
-    testImplementation "org.testcontainers:testcontainers:1.20.1"
-    testImplementation "org.testcontainers:mysql:1.16.3"
-    testImplementation "org.testcontainers:spock:1.16.3"
-    testImplementation 'org.testcontainers:postgresql:1.16.3'
+    testImplementation "org.testcontainers:testcontainers:1.21.4"
+    testImplementation "org.testcontainers:mysql:1.21.4"
+    testImplementation "org.testcontainers:spock:1.21.4"
+    testImplementation "org.testcontainers:postgresql:1.21.4"
     testImplementation("org.postgresql:postgresql:42.7.3")
 
     // Dummy library containing some migration files among their resources for testing purposes
