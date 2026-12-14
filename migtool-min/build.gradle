@@ -1,10 +1,13 @@
 /*
  * `migtool-min`: the MigTool library without Groovy.
  *
- * Same classes as `migtool` (compiled once, in the root project) minus GroovyMigrationRunner,
- * and the same dependencies minus `groovy` and `groovy-sql`. SQL migrations work as in `migtool`;
- * a pending `.groovy` migration fails with an error pointing at the `migtool` artifact.
- * Already-applied `.groovy` migrations are only checksum-verified, which needs no Groovy.
+ * Same classes as `migtool` (compiled once, in the root project) minus GroovyMigrationRunner and
+ * the `App` command line. SQL migrations work as in `migtool`; a pending `.groovy` migration fails
+ * with an error pointing at the `migtool` artifact. Already-applied `.groovy` migrations are only
+ * checksum-verified, which needs no Groovy.
+ *
+ * Its only dependency is `slf4j-api`. The embedding application provides the JDBC driver for its
+ * database and, if it wants log output, an SLF4J binding (e.g. logback-classic).
  */
 
 plugins {
@@ -26,25 +29,32 @@ repositories {
 }
 
 def root = rootProject
-def groovyOnly = ['io/seqera/migtool/GroovyMigrationRunner.class',
-                  'io/seqera/migtool/GroovyMigrationRunner$*.class',
-                  'io/seqera/migtool/GroovyMigrationRunner.java']
+// Groovy migrations, and the picocli command line with its generated native-image config
+def excluded = ['io/seqera/migtool/GroovyMigrationRunner.class',
+                'io/seqera/migtool/GroovyMigrationRunner$*.class',
+                'io/seqera/migtool/GroovyMigrationRunner.java',
+                'io/seqera/migtool/App.class',
+                'io/seqera/migtool/App$*.class',
+                'io/seqera/migtool/App.java',
+                'META-INF/native-image/picocli-generated/**']
 
 dependencies {
-    root.migtoolCommonDeps.each { conf, deps -> deps.each { add(conf, it) } }
+    // Logging API only: no binding, no JDBC drivers, no picocli
+    implementation "org.slf4j:slf4j-api:2.0.16"
 
     // Tests run against the built `migtool-min` jar, with no Groovy on the classpath
     testImplementation files(tasks.named('jar'))
     testImplementation 'junit:junit:4.13.2'
+    testRuntimeOnly 'com.h2database:h2:2.2.224'
     testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.10.2'
 }
 
 // The jar is the root project's compiled classes and resources (and sources, as `migtool` ships
-// them), without the Groovy runner. No sources are compiled here.
+// them), without the excluded files. No sources are compiled here.
 tasks.named('jar', Jar) {
     dependsOn root.tasks.named('classes')
-    from(root.sourceSets.main.output) { exclude groovyOnly }
-    from(root.sourceSets.main.allSource) { exclude groovyOnly }
+    from(root.sourceSets.main.output) { exclude excluded }
+    from(root.sourceSets.main.allSource) { exclude excluded }
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }
 
