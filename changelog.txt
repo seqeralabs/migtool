@@ -1,5 +1,11 @@
 MIGTOOL CHANGE-LOG
 ===================
+1.9.1 - 14 Dec 2026
+- `io.seqera:migtool-min` depends only on `slf4j-api`: the JDBC drivers, `logback-classic` and `picocli`
+  are no longer included. The embedding application provides the driver for its database and, if it
+  wants log output, an SLF4J binding. The `App` command line is not part of `migtool-min`
+- `io.seqera:migtool` is unchanged
+
 1.9.0 - 14 Dec 2026
 - Add the `io.seqera:migtool-min` artifact: the same library without Groovy (no `groovy`/`groovy-sql`
   dependencies). SQL migrations work as in `migtool`; already-applied `.groovy` migrations are still

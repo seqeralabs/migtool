@@ -26,12 +26,14 @@ MigTool is published as two artifacts with the same API:
 
 | Artifact | Groovy migrations | Dependencies |
 |----------|-------------------|--------------|
-| `io.seqera:migtool` | Supported | Includes `groovy` and `groovy-sql` |
-| `io.seqera:migtool-min` | Not supported | No Groovy |
+| `io.seqera:migtool` | Supported | Groovy, JDBC drivers (MySQL, H2, SQLite, PostgreSQL), logback, picocli |
+| `io.seqera:migtool-min` | Not supported | `slf4j-api` only |
 
-Use `migtool-min` when the app has only `.sql` migrations, to keep the Groovy runtime off its
-classpath. Already-applied `.groovy` migrations are still checksum-verified (no Groovy needed);
-a `.groovy` migration that still has to run fails with an error asking for `migtool`.
+Use `migtool-min` when the app has only `.sql` migrations and manages its own dependencies.
+The app must add the JDBC driver for its database and, if it wants log output, an SLF4J binding
+(e.g. `logback-classic`). Already-applied `.groovy` migrations are still checksum-verified
+(no Groovy needed); a `.groovy` migration that still has to run fails with an error asking for
+`migtool`. The `migtool-min` jar has no command line (`App`).
 
 ## Get started 
 
